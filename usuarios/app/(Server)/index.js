@@ -16,10 +16,11 @@ app.get('/infoUsuario', async (req, res) => {
     try {
         const cn = await Conectar();
         const resultado = await cn
-        .request()
-        .query(
-            `
+            .request()
+            .query(
+                `
             SELECT
+                u.id_usuario,
                 u.nome,
                 u.email,
                 u.senha,
@@ -33,12 +34,12 @@ app.get('/infoUsuario', async (req, res) => {
             FROM dbo.USUARIO u
                 INNER JOIN dbo.ENDERECO e ON u.id_usuario = e.id_endereco;
             `
-        );
+            );
         res.json(
             resultado.recordset
         );
     } catch (e) {
-        res.json({ 'erro' : e.message})
+        res.json({ 'erro': e.message })
     }
 })
 
@@ -135,22 +136,41 @@ app.post('/cadPF', async (req, res) => {
 })
 
 app.get("/usuarioSelecionado/:id", async (req, res) => {
-  // parametro via http (url)
-  const id = parseInt(req.params.id);
+    try{
+    
+    const id = parseInt(req.params.id);
 
-  const cn = await Conectar();
-  const resultado = await cn.request()
-    .input('id', sql.Int, id)
-    .query(`
-      SELECT * FROM USUARIO
-        WHERE id_usuario = @id
+    const cn = await Conectar();
+    const resultado = await cn.request()
+        .input('id', sql.Int, id)
+        .query(`
+      SELECT 
+        u.nome AS nomePerfil,
+        u.email,
+        u.senha,
+        e.cep,
+        e.logradouro AS endereco,
+        e.numero,
+        e.complemento,
+        e.bairro,
+        e.cidade,
+        e.uf AS estado
+      FROM dbo.USUARIO u 
+      INNER JOIN dbo.ENDERECO e ON u.id_usuario = e.id_usuario
+        WHERE u.id_usuario = @id
     `)
 
-  // resultado.rowAffected[0]
-    res.json({ "Usuário selecionado": resultado.recordset })
+    res.status(200).json({ usuario: resultado.recordset })
+    } catch (e) {
+        res.status(500).json(
+            e.message
+        );
+        console.error(e.message)
+    }
+    
 })
 
 
 app.listen(port, () => {
-  console.log(`servidor http://localhost:${port}`);
+    console.log(`servidor http://localhost:${port}`);
 })

@@ -117,6 +117,8 @@ export default function Cadastro() {
 
                 alert("Parabéns!")
 
+                router.push(`/Conta`)
+
             } catch (e) {
                 alert("Erro ao cadastrar usuário!")
                 console.error(e)

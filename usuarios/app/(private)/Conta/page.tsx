@@ -10,10 +10,13 @@ import { CustomProfilePicture } from "@/components/CustomProfilePicture/CustomPr
 import { CustomSelect } from "@/components/CustomSelect/CustomSelect";
 import { CustomTextArea } from "@/components/CustomTextArea/CustomTextArea";
 import { useFormik, FormikProvider } from "formik";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CustomContainerAdocao } from "@/components/CustomContainerAdocao/CustomContainerAdocao";
+import { useEffect } from "react";
+import type { Conta } from "@/types/Conta";
 
 export default function Conta() {
+
 
     const opcoes = [
         { id: "1", value: "Cachorro", label: "Cachorro" },
@@ -25,21 +28,19 @@ export default function Conta() {
         { id: "7", value: "Saruê", label: "Saruê" },
     ]
 
-
-
-    const formik = useFormik({
+    const formik = useFormik<Conta>({
         initialValues: {
-            nomePerfil: "Paulo Vitor de Arruda",
+            nomePerfil: "",
             animalFavorito: "",
-            descricao: "Estou muito feliz com o novo site...",
-            email: "paulo.arruda@aluno.cps.sp.gov.br",
-            senhaConta: "********",
-            cep: "18110008",
-            endereco: "Avenida Juscelino Kubitschek de Oliveira",
-            estado: "SP",
-            numero: "279",
-            cidade: "Votorantim",
-            bairro: "Centro"
+            descricao: "",
+            email: "",
+            senhaConta: "",
+            cep: "",
+            endereco: "",
+            estado: "",
+            numero: "",
+            cidade: "",
+            bairro: ""
         },
 
         onSubmit: () => { }
@@ -47,6 +48,11 @@ export default function Conta() {
 
 
     const router = useRouter();
+    
+    const searchParams = useSearchParams();
+    
+    const id = searchParams.get("id");
+
 
     const opcoesUF = [
         { id: "1", value: "AC", label: "Acre" },
@@ -77,6 +83,27 @@ export default function Conta() {
         { id: "26", value: "TO", label: "Tocantins" }
     ]
 
+    const carregarUsuario = async () => {
+        const url = await fetch(`http://localhost:3010/usuarioSelecionado/${id}`);
+        const info = await url.json();
+
+        formik.setValues({
+            nomePerfil: info.usuario[0].nomePerfil || "",
+            email: info.usuario[0].email || "",
+            senhaConta: info.usuario[0].senha || "",
+            cep: info.usuario[0].cep || "",
+            endereco: info.usuario[0].endereco || "",
+            estado: info.usuario[0].estado || "",
+            numero: info.usuario[0].numero || "",
+            cidade: info.usuario[0].cidade || "",
+            bairro: info.usuario[0].bairro || ""
+        })
+    }
+
+    useEffect(() => {
+        carregarUsuario();
+    }, [])
+
     return (
         <>
             <h1 style={{ justifySelf: "center", color: "#348888" }}>Seu Perfil</h1>
@@ -92,7 +119,7 @@ export default function Conta() {
                                 change={formik.handleChange}
                             ></CustomInputEdit>
 
-                            <CustomTextArea label="Descrição" name="descricao" change={formik.handleChange} value="Estou muito feliz com o novo site da Prefeitura de Votorantim para adoção de pets! Assim que entrei, fiquei impressionada com a quantidade de animais lindos esperando por um lar — cachorros, gatos, pássaros e até outros bichinhos que eu nem imaginava encontrar por lá. Sempre tive o sonho de adotar um cachorro, e agora sinto que chegou a hora certa. Quero poder oferecer tudo o que ele merece: carinho, segurança, atenção e um cantinho cheio de amor. A ideia de poder mudar a vida de um animal e, ao mesmo tempo, transformar a minha me deixa muito animada. Já fico imaginando os passeios, as brincadeiras e até as bagunças que virão. Adotar é um gesto de amor, e esse novo site torna tudo mais fácil e acessível. Mal posso esperar para encontrar meu novo melhor amigo!" />
+                            <CustomTextArea label="Descrição" name="descricao" change={formik.handleChange} value="" />
 
                             <CustomSelect name="animalFavorito" label="Qual o seu animal favorito?" change={formik.handleChange} options={opcoes} ></CustomSelect>
                         </div>
@@ -113,7 +140,7 @@ export default function Conta() {
                         <CustomButton
                             title="Formulário de Adoção"
                             type="button"
-                            onClick={() => router.push('/Form_Adocao')} />
+                            onClick={() => router.push('/Form-adocao')} />
                     </CustomContainerAdocao>
 
                     <CustomContainerAdocao title="Festa Do Pijama">
@@ -124,7 +151,7 @@ export default function Conta() {
                         <CustomButton
                             title="Formulário da Festa do Pijama"
                             type="button"
-                            onClick={() => router.push('/Form_FestaPijama')} />
+                            onClick={() => router.push('/Form-festapijama')} />
                     </CustomContainerAdocao>
 
                     <CustomContainerProfile title="Dados Pessoais">
