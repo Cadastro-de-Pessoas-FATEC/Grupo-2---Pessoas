@@ -115,7 +115,11 @@ export default function Cadastro() {
                     throw new Error("Erro ao cadastrar usuário!");
                 }
 
-                alert("Parabéns!")
+                const data = await response.json();
+
+                localStorage.setItem("usuarioLogado", JSON.stringify(data.campos));
+
+                alert("Usuário cadastrado com sucesso!")
 
                 router.push(`/Conta`)
 
@@ -386,7 +390,6 @@ export default function Cadastro() {
                         <CustomButton
                             title="Cadastrar-se"
                             type="submit"
-                            onClick={formik.handleSubmit}
                             >
                         </CustomButton>
                     </CustomContainer>

@@ -40,19 +40,14 @@ export default function Conta() {
             estado: "",
             numero: "",
             cidade: "",
-            bairro: ""
+            bairro: "",
+            complemento: ""
         },
 
         onSubmit: () => { }
     });
 
-
     const router = useRouter();
-    
-    const searchParams = useSearchParams();
-    
-    const id = searchParams.get("id");
-
 
     const opcoesUF = [
         { id: "1", value: "AC", label: "Acre" },
@@ -83,27 +78,45 @@ export default function Conta() {
         { id: "26", value: "TO", label: "Tocantins" }
     ]
 
-    const carregarUsuario = async () => {
-        const url = await fetch(`http://localhost:3010/usuarioSelecionado/${id}`);
-        const info = await url.json();
+    const carregarUsuario = async (idUsuario: number) => {
+        try {
+            const url = await fetch(`http://localhost:3010/usuarioSelecionado/${idUsuario}`);
+            const info = await url.json();
 
-        formik.setValues({
-            nomePerfil: info.usuario[0].nomePerfil || "",
-            email: info.usuario[0].email || "",
-            senhaConta: info.usuario[0].senha || "",
-            cep: info.usuario[0].cep || "",
-            endereco: info.usuario[0].endereco || "",
-            estado: info.usuario[0].estado || "",
-            numero: info.usuario[0].numero || "",
-            cidade: info.usuario[0].cidade || "",
-            bairro: info.usuario[0].bairro || ""
-        })
-    }
-
+            if (url.ok && info.usuario && info.usuario.length > 0) {
+                const dados = info.usuario[0];
+                formik.setValues({
+                    nomePerfil: dados.nomePerfil || "",
+                    animalFavorito: "",
+                    descricao: "",
+                    email: dados.email || "",
+                    senhaConta: dados.senha || "",
+                    cep: dados.cep || "",
+                    endereco: dados.endereco || "",
+                    estado: dados.estado || "",
+                    numero: dados.numero || "",
+                    cidade: dados.cidade || "",
+                    bairro: dados.bairro || "",
+                    complemento: dados.complemento || ""
+                });
+            }
+        } catch (error) {
+            console.error("Erro ao carregar dados do usuário:", error);
+        }
+    };
+    
     useEffect(() => {
-        carregarUsuario();
-    }, [])
+        const usuarioSalvo = localStorage.getItem("usuarioLogado");
 
+        if (!usuarioSalvo || usuarioSalvo === "undefined") {
+            router.push("/");
+            return;
+        }
+
+        const usuario = JSON.parse(usuarioSalvo);
+        carregarUsuario(usuario.id_usuario);
+    }, []); 
+    
     return (
         <>
             <h1 style={{ justifySelf: "center", color: "#348888" }}>Seu Perfil</h1>
@@ -118,10 +131,6 @@ export default function Conta() {
                                 value={formik.values.nomePerfil}
                                 change={formik.handleChange}
                             ></CustomInputEdit>
-
-                            <CustomTextArea label="Descrição" name="descricao" change={formik.handleChange} value="" />
-
-                            <CustomSelect name="animalFavorito" label="Qual o seu animal favorito?" change={formik.handleChange} options={opcoes} ></CustomSelect>
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
                             <CustomProfilePicture></CustomProfilePicture>

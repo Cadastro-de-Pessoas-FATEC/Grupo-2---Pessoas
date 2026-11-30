@@ -10,4 +10,5 @@ export interface Conta {
     numero: string;
     cidade: string;
     bairro: string;
+    complemento: string;
 }

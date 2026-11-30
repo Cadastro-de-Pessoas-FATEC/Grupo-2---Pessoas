@@ -1,3 +1,3 @@
 GET http://localhost:3010/infoUsuario/5
 ###
-GET http://localhost:3010/usuarioSelecionado/5
+GET http://localhost:3010/usuarioSelecionado/1
