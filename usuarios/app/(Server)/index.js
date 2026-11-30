@@ -137,6 +137,8 @@ app.post('/cadPF', async (req, res) => {
 
 app.get("/usuarioSelecionado/:id", async (req, res) => {
     try{
+
+    const { email, senha } = req.body;
     
     const id = parseInt(req.params.id);
 
@@ -159,6 +161,10 @@ app.get("/usuarioSelecionado/:id", async (req, res) => {
       INNER JOIN dbo.ENDERECO e ON u.id_usuario = e.id_usuario
         WHERE u.id_usuario = @id
     `)
+
+    if (email && senha) {
+        
+    }
 
     res.status(200).json({ usuario: resultado.recordset })
     } catch (e) {
