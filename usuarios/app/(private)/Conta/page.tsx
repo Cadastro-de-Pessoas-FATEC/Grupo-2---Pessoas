@@ -246,6 +246,8 @@ export default function Conta() {
                                 type="text"
                                 label="Complemento"
                                 change={formik.handleChange}
+                                name="complemento"
+                                value={formik.values.complemento}
                             />
                         </div>
                     </CustomContainerProfile>
