@@ -8,7 +8,6 @@ import { CustomInputSearch } from "@/components/CustomInputSearch/CustomInputSea
 import { CustomInputView } from "@/components/CustomInputView/CustomInputView";
 import { CustomProfilePicture } from "@/components/CustomProfilePicture/CustomProfilePicture";
 import { CustomSelect } from "@/components/CustomSelect/CustomSelect";
-import { CustomTextArea } from "@/components/CustomTextArea/CustomTextArea";
 import { useFormik, FormikProvider } from "formik";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CustomContainerAdocao } from "@/components/CustomContainerAdocao/CustomContainerAdocao";
@@ -131,6 +130,10 @@ export default function Conta() {
                                 value={formik.values.nomePerfil}
                                 change={formik.handleChange}
                             ></CustomInputEdit>
+                            <div style={{display: "flex", gap: "50px"}}>
+                                <CustomButton title="Editar Perfil"></CustomButton>
+                                <CustomButton title="Editar Senha"></CustomButton>
+                            </div>
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
                             <CustomProfilePicture></CustomProfilePicture>
