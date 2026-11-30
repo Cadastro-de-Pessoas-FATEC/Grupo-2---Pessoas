@@ -2,7 +2,7 @@ const express = require('express');
 
 const cors = require('cors');
 
-const { sql, Conectar } = require('./database.js');
+const { sql, Conectar } = require('../config/database.js');
 
 const port = 3010;
 
@@ -23,7 +23,6 @@ app.get('/infoUsuario', async (req, res) => {
                 u.id_usuario,
                 u.nome,
                 u.email,
-                u.senha,
                 e.cep,
                 e.logradouro,
                 e.numero,
@@ -32,7 +31,7 @@ app.get('/infoUsuario', async (req, res) => {
                 e.cidade,
                 e.uf
             FROM dbo.USUARIO u
-                INNER JOIN dbo.ENDERECO e ON u.id_usuario = e.id_endereco;
+                INNER JOIN dbo.ENDERECO e ON u.id_usuario = e.id_usuario;
             `
             );
         res.json(
