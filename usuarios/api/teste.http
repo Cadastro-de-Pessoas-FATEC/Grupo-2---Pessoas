@@ -1,0 +1,9 @@
+GET http://localhost:3010/infoUsuario/1
+###
+GET http://localhost:3010/usuarioSelecionado/1
+
+### 
+PUT http://localhost:3010/atualizarUsuario/1
+
+### 
+DELETE http://localhost:3010/deletarUsuario/1

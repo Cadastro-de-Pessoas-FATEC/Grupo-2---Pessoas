@@ -17,12 +17,10 @@ export default function MainVisitante(){
     const loginFormSchema = Yup.object({
         username: Yup.string()
         .required("Campo obrigatório!")
-        .min(3, "Mínimo de 3 caracteres!")
-        .max(5),
+        .min(3, "Mínimo de 3 caracteres!"),
         password: Yup.string()
         .required("Campo obrigatório!")
         .min(3, "Mínimo de 3 caracteres!")
-        .max(5),
     });
 
     interface ILoginForm{
@@ -32,12 +30,32 @@ export default function MainVisitante(){
 
     const formik = useFormik<ILoginForm>({
         initialValues: {
-
+            username: "", password: ""
         },
         validationSchema: loginFormSchema,
 
-        onSubmit: (values) => {
-            console.log(`Dados: ${JSON.stringify(values)}`);
+        onSubmit: async (values) => {
+            try{
+                const response = await fetch("http://localhost:3010/login", {
+                    method: 'POST',
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: values.username,
+                        password: values.password
+                    })
+                })
+
+                const data = await response.json();
+
+                localStorage.setItem("usuarioLogado", JSON.stringify(data.usuario));
+
+                router.push("/Conta");
+                
+            } catch (e) {
+                console.error(e);
+            }
         }
     })
 
@@ -59,10 +77,10 @@ export default function MainVisitante(){
                             value={formik.values.password} 
                             change={formik.handleChange} />
                     </div>
-                    <CustomButton title="FAZER LOGIN" type="submit" name="redefSenhaConta"  onClick={() => router.push("/admin")}/>
+                    <CustomButton title="FAZER LOGIN" type="submit" name="redefSenhaConta"/>
                     <br></br>
                     <br></br>
-                    <p><a href="/Esq_senha" className="link-underline link-underline-opacity-0 link-underline-opacity-100-hover">Esqueceu sua senha?</a></p>
+                    <p><a href="/Esq-senha" className="link-underline link-underline-opacity-0 link-underline-opacity-100-hover">Esqueceu sua senha?</a></p>
                     <p>Ainda não possui uma conta? <a href="/Cadastro" className="link-underline link-underline-opacity-0 link-underline-opacity-100-hover">Cadastrar-se</a></p>
                 </CustomContainerTitle>
             </form>
