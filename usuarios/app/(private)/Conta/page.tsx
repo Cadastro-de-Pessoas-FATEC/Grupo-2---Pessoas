@@ -9,12 +9,14 @@ import { CustomInputView } from "@/components/CustomInputView/CustomInputView";
 import { CustomProfilePicture } from "@/components/CustomProfilePicture/CustomProfilePicture";
 import { CustomSelect } from "@/components/CustomSelect/CustomSelect";
 import { useFormik, FormikProvider } from "formik";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { CustomContainerAdocao } from "@/components/CustomContainerAdocao/CustomContainerAdocao";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { Conta } from "@/types/Conta";
 
 export default function Conta() {
+
+    const [id, setId] = useState('');
 
 
     const opcoes = [
@@ -113,6 +115,7 @@ export default function Conta() {
         }
 
         const usuario = JSON.parse(usuarioSalvo);
+        setId(usuario.id_usuario);
         carregarUsuario(usuario.id_usuario);
     }, []); 
     
@@ -123,16 +126,15 @@ export default function Conta() {
                 <form>
                     <CustomContainerProfile title="Perfil">
                         <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
-                            <CustomInputEdit
+                            <CustomInput
                                 label="Nome completo"
                                 type="text"
                                 name="nomePerfil"
                                 value={formik.values.nomePerfil}
                                 change={formik.handleChange}
-                            ></CustomInputEdit>
+                            ></CustomInput>
                             <div style={{display: "flex", gap: "50px"}}>
-                                <CustomButton title="Editar Perfil"></CustomButton>
-                                <CustomButton title="Editar Senha"></CustomButton>
+                                <CustomButton title="Editar Perfil" type="button" onClick={() => router.push(`/Cadastro?id=${id}`)}></CustomButton>
                             </div>
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", width: "50%" }}>
@@ -174,11 +176,7 @@ export default function Conta() {
                                 name="email"
                                 value={formik.values.email}
                                 change={formik.handleChange} />
-
-                            <div style={{ display: "flex", gap: "10%" }}>
-                                <CustomInputView label="Senha" name="senhaConta" value={formik.values.senhaConta} change={formik.handleChange} />
-                                <CustomButton title="Redefinir Senha" type='button' name="redefSenhaConta" onClick={() => router.push('/Esq_senha')} />
-                            </div>
+                            <CustomButton title="Redefinir Senha" type='button' name="redefSenhaConta" onClick={() => router.push('/Esq-senha')} />
                         </div>
 
                         <div>

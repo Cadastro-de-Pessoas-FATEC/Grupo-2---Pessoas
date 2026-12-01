@@ -15,7 +15,7 @@ export const CustomButton = (props: CustomButtonProps) => {
             onClick={ onClick } 
             name={ name } 
             type={ type } 
-            style={name === "redefSenhaConta" ? {height: "80%"} : undefined}>
+        >
             { title }
         </button>
     );

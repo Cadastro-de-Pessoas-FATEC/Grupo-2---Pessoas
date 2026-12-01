@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { CustomButton } from "@/components/CustomButton/CustomButton";
 import { CustomButtonNS } from "@/components/CustomButtonNS/CustomButtonNS";
 import { CustomCheckbox } from "@/components/CustomCheckbox/CustomCheckbox";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { useFormik, FormikProvider } from "formik";
 import * as Yup from "yup";
@@ -49,8 +49,11 @@ export default function Cadastro() {
             .required("Campo obrigatório!"),
         email: Yup.string()
             .required("Campo obrigatório!"),
-        senha: Yup.string()
-            .required("Campo obrigatório!"),
+        senha: Yup.string().when([], {
+            is: () => !modoEdicao,
+            then: (s) => s.required("Campo obrigatório!"),
+            otherwise: (s) => s.notRequired()
+        }),
         cep: Yup.string()
             .required("Campo obrigatório!")
             .test("cepInvalido", "CEP não encontrado!", () => !cepInvalido),
@@ -73,7 +76,7 @@ export default function Cadastro() {
     interface ICadastroForm {
         nome?: string;
         cpf?: string;
-        dataNasc?: Date;
+        dataNasc?: string;
         razaoSocial?: string;
         nomeFantasia?: string;
         cnpj?: string;
@@ -89,22 +92,31 @@ export default function Cadastro() {
         complemento?: string;
     }
 
+    const searchParams =
+        useSearchParams();
+
+    const idUsuario =
+        searchParams.get("id");
+
+    const modoEdicao =
+        idUsuario !== null;
+
     const formik = useFormik<ICadastroForm>({
         initialValues:
-            {
-                nome: "", cpf: "", dataNasc: undefined, telefone: "", email: "",
-                senha: "", cep: "", endereco: "", numero: "", bairro: "",
-                estado: "", cidade: "", complemento: ""
-            },
+        {
+            nome: "", cpf: "", dataNasc: "", telefone: "", email: "",
+            senha: "", cep: "", endereco: "", numero: "", bairro: "",
+            estado: "", cidade: "", complemento: ""
+        },
 
         validationSchema: cadastroFormSchema,
 
         onSubmit: async (values) => {
             try {
-                const url = "http://localhost:3010/cadPF";
+                const url = modoEdicao ? `http://localhost:3010/atualizarUsuario/${idUsuario}` : "http://localhost:3010/cadPF";
 
                 const response = await fetch(url, {
-                    method: "POST",
+                    method: modoEdicao ? "PUT" : "POST",
                     headers: {
                         "Content-type": "application/json",
                     },
@@ -119,7 +131,7 @@ export default function Cadastro() {
 
                 localStorage.setItem("usuarioLogado", JSON.stringify(data.campos));
 
-                alert("Usuário cadastrado com sucesso!")
+                modoEdicao ? alert("Usuário atualizado com sucesso!") : alert("Usuário cadastrado com sucesso!")
 
                 router.push(`/Conta`)
 
@@ -129,7 +141,7 @@ export default function Cadastro() {
             }
         }
     })
-    
+
     const router = useRouter();
 
     const apiCEP = async () => {
@@ -166,6 +178,39 @@ export default function Cadastro() {
 
         formik.setFieldError("cep", undefined);
     }
+
+    useEffect(() => {
+        
+        if (!modoEdicao) {
+            return;
+        }
+
+        async function carregarUsuario() {
+            try {
+                const response = await fetch(`http://localhost:3010/usuarioModoEdicao/${idUsuario}`);
+                const data = await response.json();
+
+                formik.setValues({
+                    nome: data.usuario[0].nomePerfil || '',
+                    email: data.usuario[0].email || '',
+                    telefone: data.usuario[0].telefone || '',
+                    cpf: data.usuario[0].cpf_cnpj || '',
+                    dataNasc: data.usuario[0].data_nasc.split('T')[0] || '',
+                    cep: data.usuario[0].cep || '',
+                    endereco: data.usuario[0].endereco || '',
+                    numero: data.usuario[0].numero || '',
+                    complemento: data.usuario[0].complemento || '',
+                    bairro: data.usuario[0].bairro || '',
+                    cidade: data.usuario[0].cidade || '',
+                    estado: data.usuario[0].estado || ''
+                })
+            } catch (e) {
+                console.error(e);
+            };
+        }
+
+        carregarUsuario();
+    }, [modoEdicao, idUsuario])
 
     useEffect(() => {
         apiCEP()
@@ -207,7 +252,7 @@ export default function Cadastro() {
         <>
             <FormikProvider value={formik}>
                 <form onSubmit={formik.handleSubmit}>
-                    <h1 className={style.title_cad}>Cadastro inicial</h1>
+                    <h1 className={style.title_cad}>{modoEdicao ? "Atualizar perfil" : "Cadastro inicial"}</h1>
                     <CustomContainer>
                         {(tipo === 'PF') && (
                             <>
@@ -243,6 +288,7 @@ export default function Cadastro() {
                                     label="Data de Nascimento"
                                     name="dataNasc"
                                     change={formik.handleChange}
+                                    value={formik.values.dataNasc}
                                 />
 
                             </>
@@ -297,11 +343,13 @@ export default function Cadastro() {
                             name="email"
                             value={formik.values.email}
                             change={formik.handleChange} />
-                        <CustomInputView
-                            label="Senha"
-                            name="senha"
-                            value={formik.values.senha}
-                            change={formik.handleChange} />
+                        {!modoEdicao && (
+                            <CustomInputView
+                                label="Senha"
+                                name="senha"
+                                value={formik.values.senha}
+                                change={formik.handleChange} />
+                        )}
 
                         <div style={{ width: "33%" }}>
                             <CustomInput
@@ -388,9 +436,9 @@ export default function Cadastro() {
                         </CustomCheckbox>
 
                         <CustomButton
-                            title="Cadastrar-se"
+                            title={modoEdicao ? "Atualizar perfil" : "Cadastrar-se"}
                             type="submit"
-                            >
+                        >
                         </CustomButton>
                     </CustomContainer>
                 </form>

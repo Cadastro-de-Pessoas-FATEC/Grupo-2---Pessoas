@@ -199,6 +199,144 @@ app.post("/login", async (req, res) => {
     }
 });
 
+app.get("/usuarioModoEdicao/:id", async (req, res) => {
+    try {
+        const id = parseInt(req.params.id, 10);
+
+        const cn = await Conectar();
+        const resultado = await cn.request()
+            .input('id', sql.Int, id)
+            .query(`
+                SELECT 
+                    u.nome AS nomePerfil,
+                    u.email,
+                    u.telefone,
+                    u.cpf_cnpj,
+                    u.data_nasc,
+                    e.cep,
+                    e.logradouro AS endereco,
+                    e.numero,
+                    e.complemento,
+                    e.bairro,
+                    e.cidade,
+                    e.uf AS estado
+                FROM dbo.USUARIO u 
+                LEFT JOIN dbo.ENDERECO e ON u.id_usuario = e.id_usuario
+                WHERE u.id_usuario = @id
+            `);
+
+        return res.status(200).json({ usuario: resultado.recordset });
+    } catch (e) {
+        console.error("Erro ao buscar usuário:", e.message);
+        return res.status(500).json({ erro: e.message });
+    }
+});
+
+app.put("/atualizarUsuario/:id", async (req, res) => {
+    try {
+        await Conectar();
+
+        const id = parseInt(req.params.id);
+
+        const {
+            nome,
+            cpf,
+            dataNasc,
+            telefone,
+            email,
+            cep,
+            endereco,
+            numero,
+            bairro,
+            estado,
+            cidade,
+            complemento
+        } = req.body;
+
+        const cn = await Conectar();
+        const campo = await cn.request()
+            .input("id", sql.Int, id)
+            .input("nome", sql.VarChar(100), nome)
+            .input("cpf", sql.VarChar(18), cpf)
+            .input("dataNasc", sql.Date, dataNasc)
+            .input("telefone", sql.VarChar(20), telefone)
+            .input("email", sql.VarChar(100), email)
+            .input("cep", sql.VarChar(10), cep)
+            .input("endereco", sql.VarChar(120), endereco)
+            .input("numero", sql.VarChar(10), numero)
+            .input("bairro", sql.VarChar(60), bairro)
+            .input("estado", sql.Char(2), estado)
+            .input("cidade", sql.VarChar(60), cidade)
+            .input("complemento", sql.VarChar(60), complemento)
+            .query(`
+                UPDATE dbo.USUARIO
+                    SET
+                        nome = @nome,
+                        email = @email,
+                        telefone = @telefone,
+                        cpf_cnpj = @cpf,
+                        data_nasc = @dataNasc
+                WHERE id_usuario = @id;
+
+                UPDATE dbo.ENDERECO 
+                    SET
+                        cep = @cep,
+                        logradouro = @endereco,
+                        numero = @numero,
+                        complemento = @complemento,
+                        bairro = @bairro,
+                        cidade = @cidade,
+                        uf = @estado
+                WHERE id_usuario = @id;
+
+                SELECT 
+                    u.id_usuario,
+                    u.nome AS nomePerfil,
+                    u.email
+                FROM dbo.USUARIO u
+                WHERE u.id_usuario = @id;
+            `);
+
+            return res.status(200).json({
+                "campos": campo.recordset[0]
+            });
+    } catch (e) {
+        return res.status(500).json({
+            "Erro": e.message
+        })
+    }
+});
+
+app.delete("/deletarUsuario/:id", async (req, res) => {
+    try {
+        const id = parseInt(req.params.id, 10);
+
+        const cn = await Conectar();
+        const resultado = await cn.request()
+            .input('id', sql.Int, id)
+            .query(`
+                DELETE FROM dbo.ENDERECO
+                WHERE id_usuario = @id;
+
+                DELETE FROM dbo.USUARIO
+                OUTPUT DELETED.*
+                WHERE id_usuario = @id;
+            `);
+
+        if (resultado.recordset.length === 0) {
+            return res.status(404).json({ mensagem: "Nenhum usuário encontrado!" });
+        }
+
+        return res.status(200).json({
+            mensagem: "Deletado com sucesso!",
+            id: id
+        });
+    } catch (e) {
+        console.error("Erro ao deletar usuário:", e.message);
+        return res.status(500).json({ erro: e.message });
+    }
+});
+
 
 app.listen(port, () => {
     console.log(`servidor http://localhost:${port}`);
